@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Tracker Dashboard</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: #3D3832;
+            background: #EAE3D2;
+        }
+
+        body {
+            box-sizing: border-box;
+            max-width: 860px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #8CA18C;
+            color: #4A5D4E;
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            color: #4A5D4E;
+        }
+
+        .intro {
+            margin: 0 0 26px;
+            line-height: 1.55;
+        }
+
+        .entry-form,
+        .roster-section {
+            margin-top: 22px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #F7F4EB;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #b8b3a7;
+            border-radius: 5px;
+            background: #fff;
+            color: #3D3832;
+            font: inherit;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #C27A65;
+            outline-offset: 2px;
+        }
+
+        button {
+            margin-top: 16px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 5px;
+            background: #4A5D4E;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #344438;
+        }
+
+        #formMessage {
+            min-height: 1.5em;
+            margin: 12px 0 0;
+            color: #4A5D4E;
+        }
+
+        #clientsCountDisplay {
+            margin: 8px 0 16px;
+            color: #665E54;
+        }
+
+        .client-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .client-card {
+            padding: 14px 16px;
+            border-left: 5px solid #8CA18C;
+            border-radius: 5px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgb(61 56 50 / 8%);
+        }
+
+        .client-card h3 {
+            margin: 0 0 8px;
+            color: #4A5D4E;
+        }
+
+        .client-card p {
+            margin: 5px 0;
+            line-height: 1.45;
+        }
+
+        #emptyMessage {
+            margin: 16px 0 0;
+            color: #665E54;
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 30px 18px;
+            }
+
+            .entry-form,
+            .roster-section {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Trainer Dashboard: Client Tracker</h1>
+    <p class="intro">Add each client to today's roster and keep their fitness goal and 12-week plan together. This roster stays in the page while it is open.</p>
+
+    <form id="clientForm" class="entry-form">
+        <h2>Add a client</h2>
+        <div class="form-grid">
+            <label for="name">Client name
+                <input type="text" id="name" name="name" required>
+            </label>
+            <label for="age">Age
+                <input type="number" id="age" name="age" min="1" step="1" required>
+            </label>
+            <label for="currentWeight">Current weight (lb)
+                <input type="number" id="currentWeight" name="currentWeight" min="1" step="any" required>
+            </label>
+            <label for="goalWeight">Goal weight (lb)
+                <input type="number" id="goalWeight" name="goalWeight" min="1" step="any" required>
+            </label>
+            <label for="pace">Weekly check-ins
+                <input type="number" id="pace" name="pace" min="1" step="1" required>
+            </label>
+        </div>
+        <button type="submit">Add client to roster</button>
+        <p id="formMessage" role="status"></p>
+    </form>
+
+    <section class="roster-section" aria-labelledby="rosterHeading">
+        <h2 id="rosterHeading">Today's Client Roster</h2>
+        <p id="clientsCountDisplay">0 clients in the roster.</p>
+        <div id="clientsListDisplay" class="client-list"></div>
+        <p id="emptyMessage">No clients added yet.</p>
+    </section>
+
+    <script>
+        const clientForm = document.getElementById("clientForm");
+        const formMessage = document.getElementById("formMessage");
+        const clientsListDisplay = document.getElementById("clientsListDisplay");
+        const clientsCountDisplay = document.getElementById("clientsCountDisplay");
+        const emptyMessage = document.getElementById("emptyMessage");
+        const clients = [];
+
+        function addClient(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const age = Number(document.getElementById("age").value);
+            const currentWeight = Number(document.getElementById("currentWeight").value);
+            const goalWeight = Number(document.getElementById("goalWeight").value);
+            const weeklyCheckIns = Number(document.getElementById("pace").value);
+
+            if (name === "" || age < 1 || currentWeight < 1 || goalWeight < 1 || weeklyCheckIns < 1) {
+                formMessage.textContent = "Enter a name and valid values for each field.";
+                return;
+            }
+
+            const client = {
+                name,
+                age,
+                currentWeight,
+                goalWeight,
+                weeklyCheckIns,
+                totalSessions: weeklyCheckIns * 12
+            };
+
+            clients.push(client);
+            renderClients();
+            formMessage.textContent = `${client.name} was added to today's roster.`;
+            clientForm.reset();
+        }
+
+        function renderClients() {
+            clientsListDisplay.innerHTML = "";
+            emptyMessage.style.display = clients.length === 0 ? "block" : "none";
+
+            let totalSessions = 0;
+
+            for (const client of clients) {
+                totalSessions += client.totalSessions;
+
+                const card = document.createElement("article");
+                card.className = "client-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = client.name;
+                card.appendChild(heading);
+
+                const age = document.createElement("p");
+                age.textContent = `Age: ${client.age}`;
+                card.appendChild(age);
+
+                const goal = document.createElement("p");
+                goal.textContent = `Goal: ${getGoalSummary(client)}`;
+                card.appendChild(goal);
+
+                const checkIns = document.createElement("p");
+                checkIns.textContent = `Weekly check-ins: ${client.weeklyCheckIns}`;
+                card.appendChild(checkIns);
+
+                const sessions = document.createElement("p");
+                sessions.textContent = `12-week plan: ${client.totalSessions} sessions`;
+                card.appendChild(sessions);
+
+                clientsListDisplay.appendChild(card);
+            }
+
+            const clientLabel = clients.length === 1 ? "client" : "clients";
+            const sessionLabel = totalSessions === 1 ? "session" : "sessions";
+            clientsCountDisplay.textContent = `${clients.length} ${clientLabel} • ${totalSessions} planned ${sessionLabel} across the roster.`;
+        }
+
+        function getGoalSummary(client) {
+            const difference = client.currentWeight - client.goalWeight;
+
+            if (difference > 0) {
+                return `lose ${difference} lb from ${client.currentWeight} lb to ${client.goalWeight} lb`;
+            }
+
+            if (difference < 0) {
+                return `gain ${Math.abs(difference)} lb from ${client.currentWeight} lb to ${client.goalWeight} lb`;
+            }
+
+            return `maintain ${client.goalWeight} lb`;
+        }
+
+        clientForm.addEventListener("submit", addClient);
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paws & Place SPA</title>
+</head>
+<body>
+    <h1>Paws & Place</h1>
+    <div style="padding:10px; margin-top:10px; margin-bottom:10px; background-color:#DAB1DA; border-radius: 8px;">
+        <h3>Add a new animal:</h3>
+        <label for="newName">Pet name:</label>
+        <input type="text" id="newName" name="newName"><br><br>
+        <label for="newSpecies">Species:</label>
+        <input type="text" id="newSpecies" name="newSpecies"><br><br>
+        <label for="newAge">Pet age:</label>
+        <input type="number" id="newAge" name="newAge"><br>
+        <button id="addPet" style="padding:5px; margin-top:10px;">Confirm New Pet</button>
+        
+        <div id="followUp" style="display:none; margin-top: 15px; padding-top: 15px; border-top: 1px solid #fff;"></div>
+        <p id="confirmation" style="display:none; font-weight: bold;"></p>
+    </div>
+    
+    <h3>Animals in our care:</h3>
+    <div id="summary" style="font-weight: bold; margin-bottom: 15px;"></div>
+    <div id="animalCards"></div>
+
+    <script>
+        const addPet = document.getElementById("addPet");
+        const animalCards = document.getElementById("animalCards"); 
+        const followUp = document.getElementById("followUp");
+        const confirmation = document.getElementById("confirmation");
+        const summary = document.getElementById("summary");
+
+        const animals = [];
+        
+        class Animal {
+            constructor(name, species, age) {
+                this.name = name;
+                this.species = species;
+                this.age = age;
+                this.adoptStatus = "Available";
+            }
+
+            adopt() {
+                this.adoptStatus = "Adopted";
+            }
+        }
+
+        class Dog extends Animal {
+            constructor(name, species, age, company) {
+                super(name, species, age);
+                this.company = company;
+            }
+        }
+
+        class Cat extends Animal {
+            constructor(name, species, age, inorout) {
+                super(name, species, age);
+                this.inorout = inorout;
+            }
+        }
+
+        animals.push(new Animal("Polly", "Parrot", "15"));
+        animals.push(new Cat("Sasha", "Cat", "3", "Indoor"));
+        animals.push(new Dog("Bob", "Dog", "1", "Social"));
+        animals[2].adopt();
+
+        renderAnimals();
+
+        function renderAnimals() {
+            animalCards.innerHTML = "";
+            let totalAvailable = 0; // Added 'let' to prevent global scope leak
+            
+            for (let i = 0; i < animals.length; i++) {
+                let animal = animals[i];
+                let otherInfo = "";
+                
+                if (animal instanceof Cat) {
+                    otherInfo = `${animal.inorout} cat`; // Template literal
+                } else if (animal instanceof Dog) {
+                    otherInfo = `${animal.company} towards other dogs`;
+                }
+
+                let adoptStatusCheck = "";
+                if (animal.adoptStatus === "Available") { // Strict equality
+                    totalAvailable += 1;
+                    adoptStatusCheck = `<label for="adopted-${i}" style="font-weight: bold;">Available to adopt! </label> <input type="checkbox" id="adopted-${i}">`;
+                } else {
+                    adoptStatusCheck = "<p style='color: #555; font-weight: bold; margin: 0;'>Adopted!</p>";
+                }
+
+                // Template literal replaces massive string concatenation
+                animalCards.innerHTML += `
+                    <div style="padding:15px; margin-top:10px; margin-bottom:10px; background-color:#F6CEFC; border-radius: 8px;">
+                        <h4 style="margin: 0 0 5px 0;">${animal.name}</h4>
+                        <p style="margin: 0 0 5px 0;">${animal.species}  |  ${animal.age} yr</p>
+                        <p style="margin: 0 0 10px 0; font-style: italic;">${otherInfo}</p>
+                        ${adoptStatusCheck}
+                    </div>
+                `;
+            }
+
+            for (let i = 0; i < animals.length; i++) {
+                let checkbox = document.getElementById(`adopted-${i}`);
+                if (checkbox) {
+                    checkbox.addEventListener("click", () => {
+                        animals[i].adopt();
+                        renderAnimals(); 
+                    });
+                }
+            }
+
+            summary.innerHTML = `<p style="margin: 2px 0;">Total animals: ${animals.length}</p><p style="margin: 2px 0;">Total available: ${totalAvailable}</p>`;
+        }
+
+        function addNewPet() {
+            const newName = document.getElementById("newName").value.trim();
+            const newSpecies = document.getElementById("newSpecies").value.trim();
+            const newAge = document.getElementById("newAge").value.trim();
+
+            if (newName === "" || newSpecies === "" || newAge === "") {
+                confirmation.innerText = "Please fill out all fields.";
+                confirmation.style.display = "block";
+                return;
+            }
+            
+            // Standardize capitalization check
+            const speciesLower = newSpecies.toLowerCase();
+
+            if (speciesLower === "cat") {
+                followUp.innerHTML = `
+                    <label for="inorout">Cat environment:</label> 
+                    <select id="inorout" name="inorout">
+                        <option value="indoor">Indoor</option>
+                        <option value="outdoor">Outdoor</option>
+                    </select><br> 
+                    <button id="addCat" style="padding:5px; margin-top:10px;">Confirm Cat</button>
+                `;
+                followUp.style.display = "block";
+                
+                const newCat = document.getElementById("addCat"); // Added 'const'
+                newCat.addEventListener("click", () => {
+                    const catEnv = document.getElementById("inorout").value;
+                    animals.push(new Cat(newName, newSpecies, newAge, catEnv)); 
+                    renderAnimals();
+                    followUp.style.display = "none";
+                    confirmation.style.display = "none";
+                });
+            } else if (speciesLower === "dog") {
+                followUp.innerHTML = `
+                    <label for="company">Dog sociability:</label> 
+                    <select id="company" name="company">
+                        <option value="Social">Social</option>
+                        <option value="Tolerant">Tolerant</option>
+                        <option value="Aggressive">Aggressive</option>
+                    </select><br>
+                    <button id="addDog" style="padding:5px; margin-top:10px;">Confirm Dog</button>
+                `;
+                followUp.style.display = "block";
+                
+                const newDog = document.getElementById("addDog"); // Added 'const'
+                newDog.addEventListener("click", () => {
+                    const dogEnv = document.getElementById("company").value;
+                    animals.push(new Dog(newName, newSpecies, newAge, dogEnv)); 
+                    renderAnimals();
+                    followUp.style.display = "none";
+                    confirmation.style.display = "none";
+                });
+            } else {
+                confirmation.innerText = "Thank you! Pet added.";
+                confirmation.style.display = "block";
+                animals.push(new Animal(newName, newSpecies, newAge));
+                renderAnimals();
+                followUp.style.display = "none";
+            }
+        }
+
+        addPet.addEventListener("click", addNewPet);
+    </script>
+</body>
+</html>

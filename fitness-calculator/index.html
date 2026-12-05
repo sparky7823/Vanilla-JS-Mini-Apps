@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Goal Calculator</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            background: #F7F4EB;
+            color: #3D3832;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .calculator-card {
+            box-sizing: border-box;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 30px;
+            border-top: 6px solid #C27A65;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 4px 18px rgb(61 56 50 / 9%);
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: #C27A65;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #8C5545;
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+        }
+
+        .intro {
+            margin: 0 0 24px;
+            color: #665E54;
+            line-height: 1.55;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: calc(50% - 8px);
+            margin: 5px 8px 12px 0;
+            padding: 10px 12px;
+            border: 1px solid #d5cec1;
+            border-radius: 5px;
+            background: #FBF9F4;
+            color: #3D3832;
+            font: inherit;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #8CA18C;
+            outline-offset: 2px;
+        }
+
+        button {
+            margin: 4px 0 12px;
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 5px;
+            background: #C27A65;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #A9604C;
+        }
+
+        #weightDiff,
+        #totalSesh,
+        #ageMsgBox {
+            margin: 12px 0;
+            padding: 13px 15px;
+            border-left: 4px solid #C27A65;
+            border-radius: 4px;
+            background: #FBF9F4;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 24px 14px;
+            }
+
+            .calculator-card {
+                padding: 22px 18px;
+            }
+
+            input {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="calculator-card">
+        <p class="eyebrow">Client tool · personal plan</p>
+        <h1 id="welcome">Build your fitness plan</h1>
+        <p class="intro">Enter a few details to get a simple 12-week workout estimate and goal-weight summary.</p>
+    <input type="text" placeholder="Your name" id="name">
+    <input type="number" placeholder="Age" id="age">
+    <br>
+    <input type="number" placeholder="Current weight" id="currentWeight">
+    <input type="number" placeholder="Goal weight" id="goalWeight">
+    <br>
+    <input type="number" placeholder="Weekly check-in pace" id="pace">
+    <br>
+    <button id="myBtn">Calculate My Plan</button>
+    
+    <p id="weightDiff" style="display:none;"></p>
+    <p id="totalSesh" style="display:none;"></p>
+    <p id="ageMsgBox" style="display:none;"></p>
+    </main>
+
+    <script>
+        const button = document.getElementById("myBtn");
+        const welcome = document.getElementById("welcome");
+        const weightDiff = document.getElementById("weightDiff");
+        const totalSesh = document.getElementById("totalSesh");
+        const ageMsgBox = document.getElementById("ageMsgBox");
+
+        function calculateProgram() {
+            const name = document.getElementById("name").value.trim();
+            const age = Number(document.getElementById("age").value);
+            const currentWeight = Number(document.getElementById("currentWeight").value);
+            const goalWeight = Number(document.getElementById("goalWeight").value);
+            const pace = Number(document.getElementById("pace").value);
+
+            if (name === "" || !age || !currentWeight || !goalWeight || !pace) {
+                weightDiff.innerText = "Please fill out all fields to generate your program.";
+                weightDiff.style.display = "block";
+                return;
+            }
+
+            welcome.innerText = `Welcome, ${name}!`;
+            calculateDifference(name, currentWeight, goalWeight);
+            
+            const totalWorkouts = pace * 12;
+            totalSesh.innerText = `Over your 12-week program, you'll complete ${totalWorkouts} total sessions. That's incredible commitment!`;
+            totalSesh.style.display = "block";
+            
+            generateAgeMessage(age);
+        }
+
+        function calculateDifference(name, current, goal) {
+            const diff = current - goal;
+            
+            if (diff > 0) {
+                weightDiff.innerText = `Great news, ${name}! You're working toward losing ${diff} lbs. We've got this!`;
+            } else if (diff < 0) {
+                weightDiff.innerText = `Awesome, ${name}! You're working toward gaining ${Math.abs(diff)} lbs. Let's build that strength!`;
+            } else {
+                weightDiff.innerText = `You're already at your goal weight, ${name}! Let's focus on maintenance!`;
+            }
+            weightDiff.style.display = "block";
+        }
+
+        function generateAgeMessage(age) {
+            if (age < 30) {
+                ageMsgBox.innerText = `At ${age} years old, you're at a great age to build habits that'll last a lifetime!`;
+            } else if (age > 50) {
+                ageMsgBox.innerText = `At ${age} years young, it's never too late to transform your health — and you're proving it!`;
+            } else {
+                ageMsgBox.innerText = `At ${age}, you've got the experience and drive to really make this stick!`;
+            }
+            ageMsgBox.style.display = "block";
+        }
+
+        button.addEventListener("click", calculateProgram);
+    </script>
+</body>
+</html>
