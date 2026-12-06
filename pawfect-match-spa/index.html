@@ -69,7 +69,7 @@
         renderAnimals();
 
         function renderAnimals() {
-            animalCards.innerHTML = "";
+            const escapeHTML = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"); animalCards.innerHTML = "";
             let totalAvailable = 0; // Added 'let' to prevent global scope leak
             
             for (let i = 0; i < animals.length; i++) {
@@ -93,9 +93,9 @@
                 // Template literal replaces massive string concatenation
                 animalCards.innerHTML += `
                     <div style="padding:15px; margin-top:10px; margin-bottom:10px; background-color:#F6CEFC; border-radius: 8px;">
-                        <h4 style="margin: 0 0 5px 0;">${animal.name}</h4>
-                        <p style="margin: 0 0 5px 0;">${animal.species}  |  ${animal.age} yr</p>
-                        <p style="margin: 0 0 10px 0; font-style: italic;">${otherInfo}</p>
+                        <h4 style="margin: 0 0 5px 0;">${escapeHTML(animal.name)}</h4>
+                        <p style="margin: 0 0 5px 0;">${escapeHTML(animal.species)}  |  ${escapeHTML(animal.age)} yr</p>
+                        <p style="margin: 0 0 10px 0; font-style: italic;">${escapeHTML(otherInfo)}</p>
                         ${adoptStatusCheck}
                     </div>
                 `;
